@@ -342,11 +342,9 @@ export class IntegrationService {
       dto.resolutionRangeInitial &&
       dto.resolutionRangeFinal,
     );
-    if (!dto.rutImageId?.trim()) {
-      throw new BadRequestException('Sube el RUT del emisor.');
-    }
-    if (!hasResolutionPdf && !hasWrittenResolution) {
-      throw new BadRequestException('Sube el PDF de la resolución o escribe número, prefijo y rango.');
+    const certificatePending = dto.dianCertificateStatus === 'PENDING';
+    if (!certificatePending && !hasResolutionPdf && !hasWrittenResolution) {
+      throw new BadRequestException('Sube el certificado de la DIAN o indica que todavía no lo tienes.');
     }
     const previous =
       existing?.onboardingData && typeof existing.onboardingData === 'object'
@@ -359,8 +357,10 @@ export class IntegrationService {
       identificationType: dto.identificationType,
       identification: dto.identification.trim(),
       ...(dto.phone?.trim() ? { phone: dto.phone.trim() } : {}),
-      rutImageId: dto.rutImageId.trim(),
-      rutFileName: dto.rutFileName?.trim() || null,
+      identitySource: dto.identitySource === 'MANUAL' ? 'MANUAL' : dto.rutImageId?.trim() ? 'RUT' : 'MANUAL',
+      dianCertificateStatus: certificatePending ? 'PENDING' : hasResolutionPdf ? 'UPLOADED' : 'WRITTEN',
+      rutImageId: dto.rutImageId?.trim() || null,
+      rutFileName: dto.rutImageId?.trim() ? dto.rutFileName?.trim() || null : null,
       resolutionPdfImageId: hasResolutionPdf ? dto.resolutionPdfImageId!.trim() : null,
       resolutionPdfFileName: hasResolutionPdf ? dto.resolutionPdfFileName?.trim() || null : null,
       resolutionPrefix: dto.resolutionPrefix?.trim() || null,

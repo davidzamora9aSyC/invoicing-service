@@ -22,9 +22,18 @@ export class RequestFacilFacturaActivationDto {
   @IsString()
   phone?: string;
 
+  @IsOptional()
+  @IsIn(['RUT', 'MANUAL'])
+  identitySource?: 'RUT' | 'MANUAL';
+
+  @IsOptional()
+  @IsIn(['UPLOADED', 'WRITTEN', 'PENDING'])
+  dianCertificateStatus?: 'UPLOADED' | 'WRITTEN' | 'PENDING';
+
+  @IsOptional()
   @IsString()
   @MinLength(8)
-  rutImageId!: string;
+  rutImageId?: string;
 
   @IsOptional()
   @IsString()
