@@ -369,6 +369,19 @@ export class IntegrationService {
       resolutionRangeFinal: dto.resolutionRangeFinal ?? null,
       resolutionValidFrom: dto.resolutionValidFrom?.trim() || null,
       resolutionValidUntil: dto.resolutionValidUntil?.trim() || null,
+      ...(dto.issuerProfile
+        ? {
+            personType: dto.issuerProfile.personType,
+            digitCheck: dto.issuerProfile.digitCheck,
+            address: dto.issuerProfile.address,
+            cityName: dto.issuerProfile.cityName,
+            cityCode2: dto.issuerProfile.cityCode,
+            departmentName: dto.issuerProfile.departmentName,
+            economicActivity: dto.issuerProfile.ciiu,
+            fiscalResponsibilitiesCodes: dto.issuerProfile.fiscalResponsibilityCodes,
+            issuerProfile: dto.issuerProfile,
+          }
+        : {}),
     };
     return this.prisma.issuerIntegration.upsert({
       where: { issuerType_issuerId: issuer },
@@ -380,7 +393,7 @@ export class IntegrationService {
         facilFacturaScope: dto.scope,
         facilFacturaActiveEnvironment: ready?.environment,
         facilFacturaRequestedAt: new Date(),
-        onboardingData: onboardingData as Prisma.InputJsonValue,
+        onboardingData: onboardingData as unknown as Prisma.InputJsonValue,
       },
       update: {
         provider: 'FACIL_FACTURA',
@@ -388,7 +401,7 @@ export class IntegrationService {
         facilFacturaScope: dto.scope,
         ...(ready ? { facilFacturaActiveEnvironment: ready.environment } : {}),
         facilFacturaRequestedAt: existing?.facilFacturaRequestedAt ?? new Date(),
-        onboardingData: onboardingData as Prisma.InputJsonValue,
+        onboardingData: onboardingData as unknown as Prisma.InputJsonValue,
       },
       select: integrationSafeSelect,
     });
