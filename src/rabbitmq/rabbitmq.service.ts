@@ -32,17 +32,27 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn('RABBITMQ_URL no configurado, eventos deshabilitados');
       return;
     }
-    this.initPromise = (async () => {
-      try {
-        this.connection = await connect(url);
-        this.channel = await this.connection.createChannel();
-      } catch (error) {
-        this.logger.error('No se pudo conectar a RabbitMQ', error as Error);
-      } finally {
-        this.initPromise = null;
-      }
-    })();
+    this.initPromise = this.openChannel(url).finally(() => {
+      this.initPromise = null;
+    });
     await this.initPromise;
+  }
+
+  private async openChannel(url: string) {
+    try {
+      const connection = await Promise.race([
+        connect(url),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('Tiempo de espera al conectar con RabbitMQ')), 4000);
+        }),
+      ]);
+      this.connection = connection;
+      this.channel = await connection.createChannel();
+    } catch (error) {
+      this.logger.error('No se pudo conectar a RabbitMQ. El servicio sigue en línea.', error as Error);
+      this.connection = null;
+      this.channel = null;
+    }
   }
 
   async publishEvent<T extends Record<string, unknown>>(params: {

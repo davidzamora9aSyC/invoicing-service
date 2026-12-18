@@ -371,18 +371,31 @@ export class IntegrationService {
       resolutionValidUntil: dto.resolutionValidUntil?.trim() || null,
       ...(dto.issuerProfile
         ? {
-            personType: dto.issuerProfile.personType,
-            digitCheck: dto.issuerProfile.digitCheck,
-            address: dto.issuerProfile.address,
-            cityName: dto.issuerProfile.cityName,
-            cityCode2: dto.issuerProfile.cityCode,
-            departmentName: dto.issuerProfile.departmentName,
-            economicActivity: dto.issuerProfile.ciiu,
-            fiscalResponsibilitiesCodes: dto.issuerProfile.fiscalResponsibilityCodes,
+            personType: dto.issuerProfile.personType ?? null,
+            digitCheck: dto.issuerProfile.digitCheck ?? null,
+            address: dto.issuerProfile.address ?? null,
+            cityName: dto.issuerProfile.cityName ?? null,
+            cityCode2: dto.issuerProfile.cityCode ?? null,
+            departmentName: dto.issuerProfile.departmentName ?? null,
+            economicActivity: dto.issuerProfile.ciiu ?? null,
+            fiscalResponsibilitiesCodes: dto.issuerProfile.fiscalResponsibilityCodes ?? null,
+            repFirstName: dto.issuerProfile.repFirstName ?? null,
+            repOtherNames: dto.issuerProfile.repOtherNames ?? null,
+            repFirstLastName: dto.issuerProfile.repFirstLastName ?? null,
+            repSecondLastName: dto.issuerProfile.repSecondLastName ?? null,
+            repDocType: dto.issuerProfile.repDocType ?? null,
+            repDocNumber: dto.issuerProfile.repDocNumber ?? null,
+            repDocCountry: dto.issuerProfile.repDocCountry ?? null,
+            repEmail: dto.issuerProfile.repEmail ?? null,
+            repCode98: dto.issuerProfile.repCode98 ?? null,
+            repDepartment: dto.issuerProfile.repDepartment ?? null,
+            repOrgType: dto.issuerProfile.repOrgType ?? null,
+            repStartDate: dto.issuerProfile.repStartDate ?? null,
             issuerProfile: dto.issuerProfile,
           }
         : {}),
     };
+    const onboardingJson = JSON.parse(JSON.stringify(onboardingData)) as Prisma.InputJsonValue;
     return this.prisma.issuerIntegration.upsert({
       where: { issuerType_issuerId: issuer },
       create: {
@@ -393,7 +406,7 @@ export class IntegrationService {
         facilFacturaScope: dto.scope,
         facilFacturaActiveEnvironment: ready?.environment,
         facilFacturaRequestedAt: new Date(),
-        onboardingData: onboardingData as unknown as Prisma.InputJsonValue,
+        onboardingData: onboardingJson,
       },
       update: {
         provider: 'FACIL_FACTURA',
@@ -401,7 +414,7 @@ export class IntegrationService {
         facilFacturaScope: dto.scope,
         ...(ready ? { facilFacturaActiveEnvironment: ready.environment } : {}),
         facilFacturaRequestedAt: existing?.facilFacturaRequestedAt ?? new Date(),
-        onboardingData: onboardingData as unknown as Prisma.InputJsonValue,
+        onboardingData: onboardingJson,
       },
       select: integrationSafeSelect,
     });
